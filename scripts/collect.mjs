@@ -12,7 +12,8 @@ export function snapshot(entries, at = new Date().toISOString()) {
     rank: e.rank, id: e.character?.id || e.character?.name,
     name: e.character?.name, class: e.character?.class || 'Exile',
     level: e.character?.level, xp: e.character?.experience,
-    dead: !!e.dead, sacrificed: !!e.sacrificed, account: e.account?.name || ''
+    dead: !!e.dead, sacrificed: !!e.sacrificed, account: e.account?.name || '',
+    twitch: /^[a-zA-Z0-9_]{1,25}$/.test(e.account?.twitch?.name || '') ? e.account.twitch.name : ''
   }));
   if (racers.some(r => !r.id || !r.name || !Number.isInteger(r.rank) ||
     !Number.isInteger(r.level) || r.level < 1 || r.level > 100 ||

@@ -21,6 +21,9 @@
       <button id="build-nav" aria-pressed="false">Builds e DPS</button>
     </nav>
     <button class="source-link" id="official">Ladder oficial <span aria-hidden="true">↗</span></button>
+    <label class="language-picker" for="language"><span>Idioma</span>
+      <select id="language"><option value="pt">Português</option><option value="en">English</option></select>
+    </label>
   </div>
 </header>
 <main id="race-view" class="shell">
@@ -136,6 +139,7 @@
     <div class="build-actions"><button type="button" id="edit-cancel">Cancelar</button><button type="submit" class="primary">Salvar observação</button></div>
   </form>
 </dialog>
+<script defer src="./i18n.js"></script>
 <script defer src="./locale.js"></script>
 <script defer src="./web-app.js"></script>
 <script defer src="./race.js"></script>

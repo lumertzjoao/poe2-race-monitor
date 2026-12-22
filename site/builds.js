@@ -1,17 +1,19 @@
 const byId=id=>document.getElementById(id);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const number=n=>new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:2}).format(n);
-const dateText=v=>v ? new Date(v).toLocaleString('pt-BR', {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const number=n=>new Intl.NumberFormat(window.uiLocale,{notation:'compact',maximumFractionDigits:2}).format(n);
+const dateText=v=>v ? new Date(v).toLocaleString(window.uiLocale, {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const tr=window.t;
 let buildState=null, selectedKey='', editing=null;
 function showNotice(text) {
   const node=byId('build-notice');
   node.textContent=text||''; node.hidden=!text;
 }
 async function invoke(fn) {
-  try { const result=await fn(); if(result?.message) showNotice(result.message); return result; }
+  try { const result=await fn(); if(result?.message) showNotice(tr(result.message)); return result; }
   catch(e) { showNotice(window.ptMessage(e.message||'A ação falhou.')); }
 }
 function changeView(builds) {
+  try { sessionStorage.setItem('wraeclast-view',builds?'builds':'race'); } catch {}
   byId('race-view').hidden=builds;
   byId('build-view').hidden=!builds;
   for(const [id,active] of [['race-nav',!builds],['build-nav',builds]]) {
@@ -24,26 +26,26 @@ function acceptBuilds(state) {
   if(!select.options.length) for(const l of state.leagues) select.add(new Option(l.startsWith('HC SSF')?'HC SSF':'Softcore',l));
   select.value=state.league; select.disabled=state.busy;
   byId('build-count').textContent=String(state.entries.length);
-  byId('build-status').textContent=state.busy?'Verificando agora':state.lastCheck?'Leitura em '+dateText(state.lastCheck):'Aguardando primeira leitura';
-  byId('feed-label').textContent='Publicada + local';
+  byId('build-status').textContent=state.busy?tr('Verificando agora'):state.lastCheck?tr('Leitura em ')+dateText(state.lastCheck):tr('Aguardando primeira leitura');
+  byId('feed-label').textContent=tr('Publicada + local');
   byId('feed-detail').textContent=window.ptMessage(state.feedStatus);
-  byId('feed-path').textContent='Registros manuais e importados ficam somente neste navegador.';
+  byId('feed-path').textContent=tr('Registros manuais e importados ficam somente neste navegador.');
   byId('feed-clear').disabled=state.busy;
   byId('build-check').disabled=state.busy;
   byId('feed-select').disabled=state.busy;
-  showNotice(state.error ? 'Coletor de builds: '+window.ptMessage(state.error)+'. As observações salvas permanecem disponíveis.' :
+  showNotice(state.error ? tr('Coletor de builds: ')+window.ptMessage(state.error)+tr('. As observações salvas permanecem disponíveis.') :
     state.feedStatus.startsWith('Feed unavailable') ? window.ptMessage(state.feedStatus) : '');
   byId('build-rows').innerHTML=state.entries.map((r,i)=>{
     const d=r.record||r.reference;
-    const source=r.record ? window.ptMessage(r.record.source)+' · '+dateText(r.record.observedAt) : r.reference?'Referência indexada · aproximada':'Sem observação';
+    const source=r.record ? window.ptMessage(r.record.source)+' · '+dateText(r.record.observedAt) : r.reference?tr('Referência indexada · aproximada'):tr('Sem observação');
     return `<tr><td><span class="rank ${i===0?'first':''}">${safe(r.rank)}</span></td>
-      <td><div class="name">${safe(r.character)}</div><div class="sub">${safe(r.account||'Conta privada')}</div></td>
-      <td>${safe(r.className)}<div class="sub">Nível ${safe(r.level)}</div></td>
+      <td><div class="name">${safe(r.character)}</div><div class="sub">${safe(r.account||tr('Conta privada'))}</div></td>
+      <td>${safe(r.className)}<div class="sub">${tr('Nível')} ${safe(r.level)}</div></td>
       <td>${safe(d?.skill||'—')}</td><td class="damage">${d?'~'+number(d.dps):'—'}</td>
       <td class="origin">${safe(source)}</td><td>
       <button class="table-action" data-open="${i}" ${!r.url?'disabled':''}>poe.ninja ↗</button>
-      <button class="table-action" data-edit="${i}" ${!r.account?'disabled':''}>Registrar</button></td></tr>`;
-  }).join('') || '<tr><td colspan="7">Aguardando a ladder oficial.</td></tr>';
+      <button class="table-action" data-edit="${i}" ${!r.account?'disabled':''}>${tr('Registrar')}</button></td></tr>`;
+  }).join('') || `<tr><td colspan="7">${tr('Aguardando a ladder oficial.')}</td></tr>`;
   renderDpsChart(); tickBuilds();
 }
 function tickBuilds() {
@@ -65,7 +67,7 @@ function renderDpsChart() {
   for(const [key,rows] of groups) select.add(new Option(rows[0].character+' · '+rows[0].account,key));
   if(!groups.size) {
     selectedKey=''; select.disabled=true;
-    area.innerHTML='<div class="empty">Ainda não há observações confirmadas. Registre um valor ou conecte um arquivo local.</div>';
+    area.innerHTML='<div class="empty">'+tr('Ainda não há observações confirmadas. Registre um valor ou conecte um arquivo local.')+'</div>';
     return;
   }
   select.disabled=false;
@@ -76,7 +78,7 @@ function renderDpsChart() {
   const start=times[0], end=times.at(-1), max=rows.reduce((n,r)=>Math.max(n,r.dps),1)*1.1;
   const x=t=>start===end?350:65+(t-start)/(end-start)*560;
   const y=n=>230-n/max*200;
-  let svg='<svg class="dps-chart-svg" viewBox="0 0 650 267" role="img" aria-label="DPS registrado ao longo do tempo">';
+  let svg='<svg class="dps-chart-svg" viewBox="0 0 650 267" role="img" aria-label="'+tr('DPS registrado ao longo do tempo')+'">';
   for(let i=0;i<=4;i++) {
     const n=max*i/4, yy=y(n);
     svg+=`<path d="M65 ${yy} H625" stroke="#594331" stroke-dasharray="3 4"/><text x="57" y="${yy+4}" text-anchor="end" fill="#ab9b87" font-size="11">${safe(number(n))}</text>`;
@@ -90,7 +92,7 @@ function renderDpsChart() {
     const r=rows[i];
     svg+=`<circle cx="${x(times[i])}" cy="${y(r.dps)}" r="4" fill="#ed7843"><title>${safe(r.skill)} · ${safe(number(r.dps))} DPS · ${safe(dateText(r.observedAt))}</title></circle>`;
   }
-  area.innerHTML=svg+'</svg><div class="subtitle">Última observação · '+safe(rows.at(-1).skill)+' · '+safe(number(rows.at(-1).dps))+' DPS</div>';
+  area.innerHTML=svg+'</svg><div class="subtitle">'+tr('Última observação')+' · '+safe(rows.at(-1).skill)+' · '+safe(number(rows.at(-1).dps))+' DPS</div>';
 }
 function editBuild(i) {
   const r=buildState?.entries[i]; if(!r) return;
@@ -132,4 +134,5 @@ byId('edit-form').onsubmit=async e=>{
 };
 window.raceApp.builds.onChange(acceptBuilds);
 invoke(async()=>acceptBuilds(await window.raceApp.builds.state()));
+try { if(sessionStorage.getItem('wraeclast-view')==='builds') changeView(true); } catch {}
 setInterval(tickBuilds,1000);

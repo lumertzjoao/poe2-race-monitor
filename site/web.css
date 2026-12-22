@@ -35,6 +35,11 @@
 .race-table tbody tr,.build-table tbody tr { transition:background .15s; }
 .build-table tbody tr:hover { background:#302116; }
 .build-hero-actions { color:var(--gold); font-weight:600; }
+.language-picker { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:11px; font-weight:600; }
+.language-picker select { padding:6px 8px; font-size:12px; }
+.twitch-link { display:inline-block; margin-top:3px; color:#c4a4ff; font-size:11px; font-weight:600; }
+.twitch-link:hover { color:#e0ccff; }
+.twitch-missing { margin-top:3px; color:var(--muted); font-size:11px; }
 @media(max-width:850px) {
   .race-hero { flex-wrap:wrap; }
   .hero-content { flex:1 1 60%; }

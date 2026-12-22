@@ -25,5 +25,6 @@ window.ptMessage = function(value) {
     ['Manual entry','Registro manual'],['Local feed','Arquivo local'],
     ['The action failed.','A ação falhou.'],['Could not save observation.','Não foi possível salvar a observação.']
   ];
-  return pairs.reduce((s,[a,b])=>s.replace(a,b),text);
+  const translated=pairs.reduce((s,[a,b])=>s.replace(a,b),text);
+  return window.t(translated);
 };

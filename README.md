@@ -6,6 +6,8 @@ Monitor independente de Path of Exile 2 para a corrida ao nível 100 em Conquero
 
 - XP dos dez primeiros, gráfico interativo, busca, ordenação, ritmo, previsão e exportação CSV.
 - Seletores independentes de HC SSF e Softcore nas áreas de corrida e builds.
+- Links de Twitch na classificação HC SSF quando a conta da ladder possui um canal vinculado.
+- Interface em português e inglês com preferência salva no navegador.
 - Builds com posição, conta, personagem, classe, habilidade, DPS observado e link para o poe.ninja.
 - Histórico de DPS com registros manuais locais, importação JSON e exportação CSV.
 - Coleta das ladders a cada dez minutos pelo GitHub Actions, com até sete dias de histórico.

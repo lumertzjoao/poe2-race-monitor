@@ -124,9 +124,9 @@
     openLadder() { link('https://pathofexile2.com/ladder/' + encodeURIComponent(leagues[raceLeague])); },
     importReference() { link('https://rakas7.github.io/poe2-race/'); },
     exportHistory() {
-      const rows = [['Liga','Data','Posição','Personagem','Conta','Classe','Nível','XP']];
+      const rows = [['Liga','Data','Posição','Personagem','Conta','Classe','Nível','XP','Twitch'].map(v => window.t(v))];
       for (const s of histories[raceLeague] || []) for (const r of s.racers)
-        rows.push([leagues[raceLeague], s.at, r.rank, r.name, r.account, r.class, r.level, r.xp]);
+        rows.push([leagues[raceLeague], s.at, r.rank, r.name, r.account, r.class, r.level, r.xp, r.twitch || '']);
       download('race-' + raceLeague + '.csv', csv(rows), 'text/csv;charset=utf-8');
     },
     builds: {
@@ -142,7 +142,7 @@
       async check() { await refreshBuild(); return { message: 'Fonte de DPS verificada.' }; },
       async record(input) { addRecords([{ ...input, observedAt: new Date().toISOString(), source: 'Registro manual' }]); },
       export() {
-        const rows = [['Liga','Conta','Personagem','Habilidade','DPS','Observado em','Fonte','Link'],
+        const rows = [['Liga','Conta','Personagem','Habilidade','DPS','Observado em','Fonte','Link'].map(v => window.t(v)),
           ...samples().map(r => [leagues[buildLeague],r.account,r.character,r.skill,r.dps,r.observedAt,r.source,r.url])];
         download('dps-' + buildLeague + '.csv', csv(rows), 'text/csv;charset=utf-8');
       },
@@ -153,7 +153,7 @@
             observedAt: new Date().toISOString() }] }, null, 2), 'application/json');
       },
       clearFeed() {
-        if (!confirm('Limpar os registros locais desta liga neste navegador?')) return;
+        if (!confirm(window.t('Limpar os registros locais desta liga neste navegador?'))) return;
         local = { ...local, [buildLeague]: [] }; save('wraeclast-web-builds', local); buildListener(buildState());
       }
     }
@@ -175,8 +175,8 @@
         const data = JSON.parse(await file.text());
         if (data.league !== leagues[buildLeague] && data.league !== buildLeague) throw new Error('O arquivo pertence a outra liga.');
         addRecords(data.builds);
-        byId('build-notice').textContent = 'Observações importadas neste navegador.';
-      } catch (e) { byId('build-notice').textContent = e.message; }
+        byId('build-notice').textContent = window.t('Observações importadas neste navegador.');
+      } catch (e) { byId('build-notice').textContent = window.t(e.message); }
       byId('build-notice').hidden = false;
     });
     setInterval(() => { if (Date.now() >= nextRace) refreshRace(); }, 30000);
