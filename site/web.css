@@ -1,0 +1,48 @@
+.league-picker {
+  display:grid;
+  gap:5px;
+  flex:none;
+  color:var(--gold);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  align-self:center;
+}
+.league-picker select,.build-hero-actions select {
+  color:#f5dfbc;
+  background:#21150f;
+  border:1px solid #76533a;
+  padding:9px 32px 9px 12px;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:0;
+  text-transform:none;
+}
+.hero-content { flex:1; max-width:none; }
+.topbar { position:sticky; top:0; z-index:5; backdrop-filter:blur(12px); }
+.race-hero:after,.build-hero:after {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:110px;
+  height:2px;
+  background:linear-gradient(90deg,var(--ember),var(--gold),transparent);
+}
+.panel-head { gap:15px; }
+.range-group button,.view-nav button { transition:background .15s,color .15s; }
+.race-table tbody tr,.build-table tbody tr { transition:background .15s; }
+.build-table tbody tr:hover { background:#302116; }
+.build-hero-actions { color:var(--gold); font-weight:600; }
+@media(max-width:850px) {
+  .race-hero { flex-wrap:wrap; }
+  .hero-content { flex:1 1 60%; }
+  .hero-status { margin-left:auto; }
+}
+@media(max-width:560px) {
+  .league-picker { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .hero-content { max-width:100%; }
+  .hero-status { margin-top:10px; }
+  .topbar { position:relative; }
+}

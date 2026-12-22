@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14100e">
+  <title>Wraeclast · Monitor de Corrida</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./builds.css">
+  <link rel="stylesheet" href="./web.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="#" aria-label="Wraeclast, início">
+      <img src="./mark.svg" alt=""><span>Wraeclast<small>MONITOR DE CORRIDA</small></span>
+    </a>
+    <nav class="view-nav" aria-label="Seções do aplicativo">
+      <button id="race-nav" class="active" aria-pressed="true">Corrida</button>
+      <button id="build-nav" aria-pressed="false">Builds e DPS</button>
+    </nav>
+    <button class="source-link" id="official">Ladder oficial <span aria-hidden="true">↗</span></button>
+  </div>
+</header>
+<main id="race-view" class="shell">
+  <section class="race-hero">
+    <div class="hero-content">
+      <div class="eyebrow"><span class="line"></span> PATH OF EXILE 2 · MONITOR DE LIGAS</div>
+      <h1>Corrida ao nível 100</h1>
+      <p><span id="race-league-name">HC SSF Conquerors of Wraeclast</span> <span class="hero-divider">·</span> Top 10 por experiência</p>
+    </div>
+    <label class="league-picker" for="race-league">Liga da corrida
+      <select id="race-league"><option value="hcssf">HC SSF</option><option value="softcore">Softcore</option></select>
+    </label>
+    <div class="hero-status">
+      <span class="live-pill"><i id="race-dot"></i><span id="race-status">Conectando</span></span>
+      <span id="race-countdown" class="countdown">—</span>
+      <small>Próxima leitura</small>
+    </div>
+  </section>
+  <section id="race-metrics" class="race-metrics" aria-label="Resumo da corrida"></section>
+  <div id="race-notice" class="notice" role="status" hidden></div>
+  <section class="panel chart-panel">
+    <div class="panel-head">
+      <div><div class="kicker">EVOLUÇÃO</div><h2>Experiência ao longo do tempo</h2>
+        <p class="subtitle">Selecione um personagem para destacar sua linha.</p></div>
+      <div class="range-group" id="race-range" role="group" aria-label="Período do gráfico">
+        <button data-hours="3">3h</button><button data-hours="12" class="active" aria-pressed="true">12h</button>
+        <button data-hours="48">48h</button><button data-hours="0">Tudo</button>
+      </div>
+    </div>
+    <div id="chart-wrap" class="chart-wrap">
+      <svg id="race-chart" role="img" aria-label="Gráfico de experiência dos personagens"></svg>
+      <div id="race-tooltip" class="chart-tooltip" hidden></div>
+    </div>
+    <div id="race-legend" class="race-legend" aria-label="Personagens no gráfico"></div>
+    <div class="chart-caption"><span><i class="dash"></i> Marcos de nível · Horários locais</span><button id="race-reference" title="Abrir a referência de design">Ver referência rakas7 ↗</button></div>
+  </section>
+  <section class="panel standings-panel">
+    <div class="panel-head">
+      <div><div class="kicker">CLASSIFICAÇÃO</div><h2>Top 10 da corrida</h2>
+        <p class="subtitle">Clique no nome para destacar o personagem no gráfico.</p></div>
+      <div class="table-controls">
+        <label class="sr-only" for="race-search">Buscar personagem</label>
+        <input id="race-search" type="search" placeholder="Buscar personagem">
+        <label class="pace-label" for="pace-window">Ritmo
+          <select id="pace-window"><option value="1">1 hora</option><option value="3" selected>3 horas</option><option value="6">6 horas</option><option value="24">24 horas</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="table-options">
+      <label><input type="checkbox" id="include-dead"> Incluir mortos</label>
+      <div class="build-actions"><button id="race-refresh">Atualizar agora</button><button id="race-export">Exportar CSV</button></div>
+    </div>
+    <div class="table-scroll">
+      <table class="race-table">
+        <thead><tr>
+          <th><button data-sort="rank">#</button></th><th><button data-sort="name">Personagem</button></th>
+          <th><button data-sort="level">Nível</button></th><th><button data-sort="xp">Experiência</button></th>
+          <th><button data-sort="delta">Última coleta</button></th><th><button data-sort="pace">XP/h</button></th>
+          <th><button data-sort="remaining">Falta para 100</button></th><th><button data-sort="eta">Previsão</button></th>
+        </tr></thead>
+        <tbody id="race-rows"></tbody>
+      </table>
+    </div>
+    <p id="race-foot" class="table-foot"></p>
+  </section>
+  <footer><span>Wraeclast · Monitor de Corrida</span><span>Ladder oficial · Projeto inspirado em rakas7/poe2-race</span></footer>
+</main>
+<main id="build-view" class="shell" hidden>
+  <section class="build-hero">
+    <div class="eyebrow"><span class="line"></span> PATH OF EXILE 2 · BUILDS</div>
+    <h1>Monitor de DPS</h1>
+    <p>Compare as builds e acompanhe os valores de dano registrados.</p>
+    <div class="build-hero-actions"><label for="build-league">Liga</label><select id="build-league"></select><button id="ninja-list">Abrir builds no poe.ninja ↗</button></div>
+  </section>
+  <section class="build-summary">
+    <article class="metric"><div><div class="metric-label">Classificados</div><div class="metric-value" id="build-count">—</div><div class="metric-detail">Top da ladder</div></div></article>
+    <article class="metric"><div><div class="metric-label">Próxima verificação</div><div class="metric-value mono" id="build-countdown">—</div><div class="metric-detail" id="build-status">Iniciando</div></div></article>
+    <article class="metric"><div><div class="metric-label">Fonte de DPS</div><div class="metric-value" id="feed-label">Manual</div><div class="metric-detail" id="feed-detail">Atualização horária</div></div></article>
+  </section>
+  <div id="build-notice" class="notice" role="status" hidden></div>
+  <section class="panel build-panel">
+    <div class="panel-head"><div><div class="kicker">BUILDS</div><h2>Classificação de builds</h2>
+      <p class="subtitle">Posição da ladder oficial. O DPS registrado depende da habilidade e das configurações.</p></div>
+      <div class="build-actions"><button id="build-check">Verificar agora</button><button id="build-export">Exportar CSV</button></div></div>
+    <div class="source-note"><strong>Sobre o DPS</strong><span>O poe.ninja restringe sua API de builds. Abra o perfil e registre o DPS observado, ou importe um JSON de fonte autorizada. A fonte publicada é verificada a cada hora.</span></div>
+    <div class="table-scroll"><table class="build-table">
+      <thead><tr><th>Pos.</th><th>Personagem / conta</th><th>Classe</th><th>Habilidade</th><th>DPS</th><th>Fonte</th><th>Ações</th></tr></thead>
+      <tbody id="build-rows"></tbody></table></div>
+  </section>
+  <section class="panel dps-panel">
+    <div class="panel-head"><div><div class="kicker">HISTÓRICO</div><h2>DPS ao longo do tempo</h2>
+      <p class="subtitle">O gráfico mostra apenas observações confirmadas.</p></div>
+      <select id="dps-character" aria-label="Personagem no gráfico de DPS"></select></div>
+    <div id="dps-chart"></div>
+  </section>
+  <section class="panel feed-panel">
+    <div class="kicker">AUTOMAÇÃO</div><h2>Fonte de DPS</h2>
+    <p class="subtitle">A página verifica a fonte publicada no repositório a cada hora. Importe um JSON local para manter observações neste navegador.</p>
+    <div class="build-actions"><button id="feed-select">Importar JSON local</button><button id="feed-template">Salvar modelo JSON</button><button id="feed-clear">Limpar dados locais</button></div>
+    <p id="feed-path" class="feed-path"></p>
+  </section>
+  <footer><span>Wraeclast · Monitor de Corrida</span><span>Ferramenta independente</span></footer>
+</main>
+<dialog id="edit-build">
+  <form id="edit-form">
+    <div class="kicker">OBSERVAÇÃO DE DPS</div><h2>Registrar build</h2>
+    <p id="edit-name" class="subtitle"></p>
+    <label>Habilidade principal<input id="edit-skill" maxlength="120" required placeholder="Ex.: Spark"></label>
+    <label>DPS<input id="edit-dps" type="number" min="0" max="1000000000000000000" step="any" required></label>
+    <label>Link poe.ninja<input id="edit-url" type="url" required></label>
+    <p class="subtitle">Confira o valor atual no poe.ninja antes de salvar a observação.</p>
+    <p id="edit-error" role="alert"></p>
+    <div class="build-actions"><button type="button" id="edit-cancel">Cancelar</button><button type="submit" class="primary">Salvar observação</button></div>
+  </form>
+</dialog>
+<script defer src="./locale.js"></script>
+<script defer src="./web-app.js"></script>
+<script defer src="./race.js"></script>
+<script defer src="./builds.js"></script>
+<input id="feed-input" type="file" accept=".json,application/json" hidden>
+</body>
+</html>
