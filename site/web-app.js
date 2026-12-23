@@ -40,12 +40,12 @@
   async function loadRace() {
     if (raceLoading) return raceLoading;
     raceLoading = (async () => {
-      const results = await Promise.allSettled(Object.keys(leagues).map(async id => {
+      const results = await Promise.allSettled([...Object.keys(leagues).map(async id => {
         const data = await getJson(id + '.json');
         if (data.league !== leagues[id] || !Array.isArray(data.snapshots)) throw new Error('Histórico inválido');
         histories[id] = data.snapshots;
-      }));
-      raceError = results.every(r => r.status === 'rejected') ? 'Não foi possível ler os dados publicados.' : null;
+      }), getJson('twitch-status.json').then(data=>window.twitchMonitor.setPublished(data))]);
+      raceError = results.slice(0,2).every(r => r.status === 'rejected') ? 'Não foi possível ler os dados publicados.' : null;
       nextRace = Date.now() + 600000;
     })().finally(() => { raceLoading = null; });
     return raceLoading;

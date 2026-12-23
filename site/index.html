@@ -96,6 +96,7 @@
     </div>
     <p id="race-foot" class="table-foot"></p>
     <p class="table-foot">A previsão parte da última coleta. Quando faltam amostras no período escolhido, usa a amostra anterior disponível.</p>
+    <p class="table-foot"><span>O status da Twitch é atualizado periodicamente via</span> <a href="https://docs.decapi.me/" target="_blank" rel="noopener noreferrer">DecAPI</a> <span>ou Twitch. Quando os dados publicados estão antigos, o navegador consulta a DecAPI para os canais exibidos.</span></p>
   </section>
   <footer><span>Wraeclast · Monitor de Corrida</span><span>Ladder oficial · Projeto inspirado em rakas7/poe2-race</span></footer>
 </main>
@@ -149,8 +150,9 @@
 </dialog>
 <script defer src="./i18n.js"></script>
 <script defer src="./locale.js"></script>
+<script defer src="./twitch.js"></script>
 <script defer src="./web-app.js"></script>
-  <script defer src="./race-math.js"></script>
+<script defer src="./race-math.js"></script>
   <script defer src="./race.js"></script>
 <script defer src="./builds.js"></script>
 <input id="feed-input" type="file" accept=".json,application/json" hidden>

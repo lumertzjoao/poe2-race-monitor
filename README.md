@@ -7,13 +7,19 @@ Monitor independente de Path of Exile 2 para a corrida ao nível 100 em Conquero
 - XP dos dez primeiros, gráfico interativo, busca, ordenação, ritmo, previsão e exportação CSV.
 - Filtro por nível 100 ou abaixo de 100 em cada liga. A previsão usa o intervalo real entre amostras e sinaliza ausência de ganho ou histórico.
 - Seletores independentes de HC SSF e Softcore nas áreas de corrida e builds.
-- Links de Twitch na classificação HC SSF quando a conta da ladder possui um canal vinculado.
+- Links e status ao vivo/offline da Twitch em HC SSF e Softcore, quando a conta da ladder possui um canal vinculado. Contas sem vínculo exibem uma busca manual.
 - Interface em português e inglês com preferência salva no navegador.
 - Builds com posição, conta, personagem, classe, habilidade, DPS observado e link para o poe.ninja.
 - Histórico de DPS com registros manuais locais, importação JSON e exportação CSV.
 - Coleta das ladders a cada dez minutos pelo GitHub Actions, com até sete dias de histórico.
 
 Os horários do GitHub Actions são de melhor esforço e podem sofrer atrasos. O botão de atualização da página lê os dados publicados mais recentes. As previsões pressupõem ritmo constante.
+
+## Status da Twitch
+
+O workflow verifica canais visíveis pela [DecAPI](https://docs.decapi.me/) quando não há credenciais Twitch configuradas. Se os segredos de Actions `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET` estiverem disponíveis, o workflow usa a [API oficial da Twitch](https://dev.twitch.tv/docs/api/reference/#get-streams). Os segredos ficam no servidor do GitHub Actions.
+
+Quando os dados publicados têm mais de 15 minutos, o navegador consulta a DecAPI para os canais exibidos, sem enviar credenciais. Falhas e dados antigos aparecem como status indisponível ou desatualizado. A DecAPI pode usar cache. Canais não vinculados à conta na ladder permanecem sem identificação confirmada.
 
 ## DPS
 

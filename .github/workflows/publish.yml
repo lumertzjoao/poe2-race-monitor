@@ -24,9 +24,15 @@ jobs:
         with:
           node-version: 24
       - name: Test race calculations
-        run: node --test tests/race-math.test.cjs tests/collect.test.mjs
+        run: node --test tests/race-math.test.cjs tests/collect.test.mjs tests/twitch.test.mjs
       - name: Collect official ladders
         run: node scripts/collect.mjs
+        continue-on-error: true
+      - name: Check Twitch channels
+        run: node scripts/collect-twitch.mjs
+        env:
+          TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+          TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
         continue-on-error: true
       - name: Check authorized DPS feed hourly
         run: node scripts/collect-dps.mjs

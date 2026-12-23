@@ -40,6 +40,12 @@
 .twitch-link { display:inline-block; margin-top:3px; color:#c4a4ff; font-size:11px; font-weight:600; }
 .twitch-link:hover { color:#e0ccff; }
 .twitch-missing { margin-top:3px; color:var(--muted); font-size:11px; }
+.twitch-line { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.twitch-status { display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line-bright); border-radius:999px; padding:2px 6px; font-size:10px; color:var(--muted); }
+.twitch-status i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+.twitch-status.live { color:#9be4af; border-color:#427754; background:#203b29; }
+.twitch-status.offline i { background:#82776a; }
+.twitch-status.unknown i { background:#c49b61; }
 @media(max-width:850px) {
   .race-hero { flex-wrap:wrap; }
   .hero-content { flex:1 1 60%; }

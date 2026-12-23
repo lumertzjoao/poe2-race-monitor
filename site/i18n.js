@@ -159,7 +159,11 @@
     'Aguardando histórico':'Waiting for history','Sem ganho de XP':'No XP gain',
     'XP diminuiu':'XP decreased','Morto':'Dead','Ritmo calculado em {hours} h':'Pace calculated over {hours} h',
     'Filtro de nível':'Level filter',
-    'A previsão parte da última coleta. Quando faltam amostras no período escolhido, usa a amostra anterior disponível.':'Estimates start at the latest sample. When the selected period has no samples, the previous available sample is used.'
+    'A previsão parte da última coleta. Quando faltam amostras no período escolhido, usa a amostra anterior disponível.':'Estimates start at the latest sample. When the selected period has no samples, the previous available sample is used.',
+    'Ao vivo':'Live','Status desatualizado':'Stale status','Status indisponível':'Status unavailable',
+    'Sem verificação recente':'No recent check','Buscar Twitch':'Search Twitch',
+    'O status da Twitch é atualizado periodicamente via':'Twitch status is checked periodically via',
+    'ou Twitch. Quando os dados publicados estão antigos, o navegador consulta a DecAPI para os canais exibidos.':'or Twitch. When published data is stale, the browser queries DecAPI for displayed channels.'
   };
   let lang = 'pt';
   try { if (localStorage.getItem('wraeclast-language') === 'en') lang = 'en'; } catch {}

@@ -79,9 +79,16 @@
       const eta=x.level>=100?t('Concluído'):x.status==='estimated'
         ? `<span title="${t('Ritmo calculado em {hours} h',{hours:x.sampleHours.toLocaleString(window.uiLocale,{maximumFractionDigits:1})})}">${duration(x.eta)}</span><div class="subtext">${Number.isFinite(new Date(x.arrival).getTime())?date(x.arrival):'—'}</div>`
         : `<span class="muted">${t(reason[x.status]||'Aguardando histórico')}</span>`;
-      const twitch=state?.league.startsWith('HC SSF') ? (/^[a-zA-Z0-9_]{1,25}$/.test(x.twitch||'')
-        ? `<a class="twitch-link" href="https://www.twitch.tv/${escape(x.twitch)}" target="_blank" rel="noopener noreferrer">Twitch · ${escape(x.twitch)} ↗</a>`
-        : `<div class="twitch-missing">${t('Sem Twitch vinculada')}</div>`) : '';
+      let twitch;
+      if (/^[a-zA-Z0-9_]{1,25}$/.test(x.twitch||'')) {
+        const status=window.twitchMonitor.get(x.twitch);
+        const label=status.state==='live'?t('Ao vivo'):status.state==='offline'?'Offline':status.stale?t('Status desatualizado'):t('Status indisponível');
+        const detail=status.at?`${status.source} · ${date(status.at)}`:t('Sem verificação recente');
+        twitch=`<div class="twitch-line"><a class="twitch-link" href="https://www.twitch.tv/${escape(x.twitch)}" target="_blank" rel="noopener noreferrer">Twitch · ${escape(x.twitch)} ↗</a>
+          <span class="twitch-status ${status.state}" title="${escape(detail)}"><i aria-hidden="true"></i>${label}</span></div>`;
+      } else {
+        twitch=`<div class="twitch-missing">${t('Sem Twitch vinculada')} · <a href="https://www.twitch.tv/search?term=${encodeURIComponent(x.name)}" target="_blank" rel="noopener noreferrer">${t('Buscar Twitch')} ↗</a></div>`;
+      }
       return `<tr class="${x.id===selected?'selected':''}"><td><span class="rank ${x.rank===1?'first':''}">${escape(x.rank)}</span></td>
         <td><button class="character-button" data-select="${escape(x.id)}">${escape(x.name)}</button>${badge}<div class="subtext">${escape(cls(x))}${x.account?' · '+escape(x.account):''}</div>${twitch}</td>
         <td>${x.level}${x.pct!=null?`<div class="xp-bar" title="${t('{pct}% do nível',{pct:(x.pct*100).toFixed(1)})}"><i style="width:${x.pct*100}%"></i></div>`:''}</td>
@@ -89,6 +96,7 @@
         <td class="${x.pace>0?'positive':x.pace<0?'negative':'muted'}">${x.pace==null?'—':short(x.pace)}</td>
         <td>${x.level>=100?'0':short(x.remaining)}</td><td>${eta}</td></tr>`;
     }).join('') || `<tr><td colspan="8" class="muted">${t('Nenhum personagem encontrado.')}</td></tr>`;
+    window.twitchMonitor.ensure(r.map(x=>x.twitch).filter(Boolean));
     document.querySelectorAll('[data-sort]').forEach(b=>{
       if(b.dataset.sort===sort)b.parentElement.setAttribute('aria-sort',ascending?'ascending':'descending');
       else b.parentElement.removeAttribute('aria-sort');
@@ -178,6 +186,7 @@
   };
   function tick(){const next=state?.nextPoll;if(!next){el('race-countdown').textContent='—';return;}const s=Math.max(0,Math.ceil((next-Date.now())/1000));el('race-countdown').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
   window.raceApp.onChange(s=>{state=s;render();});
+  window.twitchMonitor.onChange(()=>{if(state)renderTable(rows(),state.history.at(-1));});
   action(async()=>{state=await window.raceApp.getState();render();});
   new ResizeObserver(()=>draw()).observe(svg);
   setInterval(tick,1000);
