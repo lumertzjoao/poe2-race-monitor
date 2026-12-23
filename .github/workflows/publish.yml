@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+      - name: Test race calculations
+        run: node --test tests/race-math.test.cjs tests/collect.test.mjs
       - name: Collect official ladders
         run: node scripts/collect.mjs
         continue-on-error: true

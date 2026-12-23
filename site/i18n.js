@@ -154,7 +154,12 @@
     'A ação falhou.':'The action failed.',
     'Não foi possível salvar a observação.':'Could not save the observation.',
     'Ex.: Spark':'E.g. Spark',
-    'Data':'Date','Posição':'Rank','Conta':'Account','Habilidade':'Skill','Observado em':'Observed at','Link':'Link'
+    'Data':'Date','Posição':'Rank','Conta':'Account','Habilidade':'Skill','Observado em':'Observed at','Link':'Link',
+    'Todos':'All','Nível 100':'Level 100','Abaixo do 100':'Below 100',
+    'Aguardando histórico':'Waiting for history','Sem ganho de XP':'No XP gain',
+    'XP diminuiu':'XP decreased','Morto':'Dead','Ritmo calculado em {hours} h':'Pace calculated over {hours} h',
+    'Filtro de nível':'Level filter',
+    'A previsão parte da última coleta. Quando faltam amostras no período escolhido, usa a amostra anterior disponível.':'Estimates start at the latest sample. When the selected period has no samples, the previous available sample is used.'
   };
   let lang = 'pt';
   try { if (localStorage.getItem('wraeclast-language') === 'en') lang = 'en'; } catch {}

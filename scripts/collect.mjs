@@ -8,7 +8,15 @@ export const leagues = {
 const dir = new URL('../site/data/', import.meta.url);
 export function snapshot(entries, at = new Date().toISOString()) {
   if (!Array.isArray(entries) || !entries.length) throw new Error('Ladder sem entradas');
-  const racers = entries.slice(0, 40).map(e => ({
+  // Keep enough candidates for both level filters even when the first 40 are level 100.
+  const ordered = entries.slice().sort((a,b) => a.rank - b.rank);
+  const candidates = new Map();
+  for (const e of [...ordered.slice(0,40),
+    ...ordered.filter(e => e.character?.level >= 100).slice(0,40),
+    ...ordered.filter(e => e.character?.level < 100).slice(0,40),
+    ...ordered.filter(e => !e.dead && e.character?.level >= 100).slice(0,40),
+    ...ordered.filter(e => !e.dead && e.character?.level < 100).slice(0,40)]) candidates.set(e.rank,e);
+  const racers = [...candidates.values()].sort((a,b) => a.rank - b.rank).map(e => ({
     rank: e.rank, id: e.character?.id || e.character?.name,
     name: e.character?.name, class: e.character?.class || 'Exile',
     level: e.character?.level, xp: e.character?.experience,

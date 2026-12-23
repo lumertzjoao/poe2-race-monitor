@@ -12,46 +12,41 @@
   const time=v=>new Date(v).toLocaleTimeString(window.uiLocale,{hour:'2-digit',minute:'2-digit'});
   const duration=h=>{if(!Number.isFinite(h)||h<=0)return '—';const m=Math.max(1,Math.round(h*60)),d=Math.floor(m/1440),hh=Math.floor(m%1440/60),mm=m%60;return (d?d+'d ':'')+(hh?hh+'h ':'')+(!d&&mm?mm+'min':'');};
   const cls=r=>classes[r.class]||String(r.class||'Exilado').replace(/\d+[a-z]?$/i,'');
-  const sameId=(a,b)=>a===b||(typeof a==='string'&&typeof b==='string'&&a.length>=12&&b.length>=12&&a.slice(0,12)===b.slice(0,12));
+  const {sameId, estimate, selectCandidates}=window.RaceMath;
   const levelPct=r=>r.level>=100?1:thresholds[r.level]&&thresholds[r.level+1]?Math.max(0,Math.min(1,(r.xp-thresholds[r.level])/(thresholds[r.level+1]-thresholds[r.level]))):null;
-  let state=null, selected, hours=12, sort='rank', ascending=true, chartData=null;
+  let state=null, selected, hours=12, sort='rank', ascending=true, chartData=null, filters={};
   try {
     const prefs=JSON.parse(localStorage.getItem('wraeclast-race-prefs')||'{}');
     if([0,3,12,48].includes(prefs.hours)) hours=prefs.hours;
     if([1,3,6,24].includes(prefs.pace)) el('pace-window').value=String(prefs.pace);
     el('include-dead').checked=!!prefs.dead;
+    filters=prefs.filters||{};
   } catch {}
-  function prefs(){try{localStorage.setItem('wraeclast-race-prefs',JSON.stringify({hours,pace:+el('pace-window').value,dead:el('include-dead').checked}));}catch{}}
+  function prefs(){try{localStorage.setItem('wraeclast-race-prefs',JSON.stringify({hours,pace:+el('pace-window').value,dead:el('include-dead').checked,filters}));}catch{}}
   function notice(text){el('race-notice').textContent=text||'';el('race-notice').hidden=!text;}
-  function rows() {
+  function rows(allLevels=false) {
     const h=state?.history||[], last=h.at(-1);
     if(!last) return [];
-    const end=Date.parse(last.at), prev=h.at(-2), windowMs=+el('pace-window').value*3600000;
-    const roster=last.racers.filter(r=>el('include-dead').checked||!r.dead).sort((a,b)=>a.rank-b.rank).slice(0,10);
+    const prev=h.at(-2), windowMs=+el('pace-window').value*3600000;
+    const roster=selectCandidates(last.racers,allLevels?'all':el('level-filter').value,el('include-dead').checked);
     return roster.map((r,i)=>{
       const p=prev?.racers.find(x=>sameId(x.id,r.id));
-      let first=null;
-      for(const s of h) {
-        const t=Date.parse(s.at), elapsed=end-t;
-        if(elapsed>windowMs+60000 || elapsed<540000) continue;
-        const old=s.racers.find(x=>sameId(x.id,r.id));
-        if(old){first={t,x:old.xp};break;}
-      }
-      const pace=first?(r.xp-first.x)/((end-first.t)/3600000):null;
+      const prediction=estimate(r,h,windowMs);
       const remaining=Math.max(0,goal-r.xp);
-      const eta=r.level>=100?0:!r.dead&&pace>0?remaining/pace:null;
-      return {...r,name:r.name,pace,remaining,eta,delta:p?r.xp-p.xp:null,color:colors[i],pct:levelPct(r)};
+      return {...r,...prediction,name:r.name,remaining,delta:p?r.xp-p.xp:null,color:colors[i],pct:levelPct(r)};
     });
   }
   function metric(label,value,detail,color){
     return `<article class="race-metric" style="--accent:${color}"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-detail">${detail}</div></article>`;
   }
   function render() {
+    if(state) el('level-filter').value=['all','complete','below'].includes(filters[state.league])?filters[state.league]:'all';
     const r=rows(), last=state?.history.at(-1);
     if(r.length && (selected===undefined || (selected!==null&&!r.some(x=>x.id===selected)))) selected=r[0].id;
-    const leader=r[0], fastest=r.filter(x=>x.pace>0&&!x.dead&&x.level<100).sort((a,b)=>b.pace-a.pace)[0];
-    const next=r.filter(x=>x.eta>0&&!x.dead).sort((a,b)=>a.eta-b.eta)[0];
-    const completed=r.filter(x=>x.level>=100).length;
+    const overall=rows(true);
+    const leader=overall[0], fastest=overall.filter(x=>x.pace>0&&!x.dead&&x.level<100).sort((a,b)=>b.pace-a.pace)[0];
+    const next=overall.filter(x=>x.eta>0&&!x.dead).sort((a,b)=>a.eta-b.eta)[0];
+    const completed=overall.filter(x=>x.level>=100).length;
     el('race-metrics').innerHTML=
       metric(t('Líder atual'),leader?escape(leader.name):'—',leader?`${t('Nível')} ${leader.level} · ${short(leader.xp)} XP`:t('Aguardando coleta'),'#d9af70')+
       metric(t('Falta para o líder'),leader?short(leader.remaining):'—',leader?`${(leader.xp/goal*100).toLocaleString(window.uiLocale,{minimumFractionDigits:2,maximumFractionDigits:2})}${t('% do caminho total')}`:t('XP até o nível 100'),'#ed7843')+
@@ -80,7 +75,10 @@
     el('race-rows').innerHTML=filtered.map(x=>{
       const badge=x.dead?`<span class="badge">${t('MORTO')}</span>`:x.sacrificed?`<span class="badge done">${t('SACRIFICADO')}</span>`:x.level>=100?'<span class="badge done">100</span>':'';
       const delta=x.delta==null?'—':(x.delta>0?'+':'')+short(x.delta);
-      const eta=x.level>=100?t('Concluído'):x.eta>0?`${duration(x.eta)}<div class="subtext">${date(Date.now()+x.eta*3600000)}</div>`:'—';
+      const reason={waiting:'Aguardando histórico',noGain:'Sem ganho de XP',reset:'XP diminuiu',dead:'Morto'};
+      const eta=x.level>=100?t('Concluído'):x.status==='estimated'
+        ? `<span title="${t('Ritmo calculado em {hours} h',{hours:x.sampleHours.toLocaleString(window.uiLocale,{maximumFractionDigits:1})})}">${duration(x.eta)}</span><div class="subtext">${Number.isFinite(new Date(x.arrival).getTime())?date(x.arrival):'—'}</div>`
+        : `<span class="muted">${t(reason[x.status]||'Aguardando histórico')}</span>`;
       const twitch=state?.league.startsWith('HC SSF') ? (/^[a-zA-Z0-9_]{1,25}$/.test(x.twitch||'')
         ? `<a class="twitch-link" href="https://www.twitch.tv/${escape(x.twitch)}" target="_blank" rel="noopener noreferrer">Twitch · ${escape(x.twitch)} ↗</a>`
         : `<div class="twitch-missing">${t('Sem Twitch vinculada')}</div>`) : '';
@@ -153,6 +151,7 @@
   el('race-range').onclick=e=>{const b=e.target.closest('[data-hours]');if(b){hours=+b.dataset.hours;prefs();render();}};
   document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;ascending=k===sort?!ascending:['rank','name','remaining','eta'].includes(k);sort=k;render();});
   for(const id of ['pace-window','include-dead'])el(id).onchange=()=>{prefs();render();};
+  el('level-filter').onchange=()=>{if(state){filters[state.league]=el('level-filter').value;prefs();render();}};
   el('race-search').oninput=()=>renderTable(rows(),state?.history.at(-1));
   const svg=el('race-chart'),tip=el('race-tooltip');
   svg.addEventListener('pointermove',e=>{

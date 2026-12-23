@@ -5,6 +5,7 @@ Monitor independente de Path of Exile 2 para a corrida ao nível 100 em Conquero
 ## Recursos
 
 - XP dos dez primeiros, gráfico interativo, busca, ordenação, ritmo, previsão e exportação CSV.
+- Filtro por nível 100 ou abaixo de 100 em cada liga. A previsão usa o intervalo real entre amostras e sinaliza ausência de ganho ou histórico.
 - Seletores independentes de HC SSF e Softcore nas áreas de corrida e builds.
 - Links de Twitch na classificação HC SSF quando a conta da ladder possui um canal vinculado.
 - Interface em português e inglês com preferência salva no navegador.
